@@ -2,6 +2,7 @@
 
 import os
 from datetime import UTC, datetime
+from typing import Any
 
 import boto3
 import pyarrow as pa
@@ -13,7 +14,7 @@ R2_SECRET = os.environ["R2_SECRET_ACCESS_KEY"]
 R2_BUCKET = os.environ.get("R2_BUCKET_NAME", "wootd-lakehouse")
 
 
-def _s3_client() -> boto3.client:  # type: ignore[type-arg]
+def _s3_client() -> Any:
     return boto3.client(
         "s3",
         endpoint_url=R2_ENDPOINT,
