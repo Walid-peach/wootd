@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [master]
 
 jobs:
   lint:
@@ -12,10 +12,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: astral-sh/setup-uv@v3
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          enable-cache: true
+
+      - uses: astral-sh/setup-uv@v3
 
       - name: Install Python deps
         run: uv sync --all-packages
@@ -24,7 +25,9 @@ jobs:
         run: uv run ruff check api/ data/
 
       - name: Mypy
-        run: uv run mypy api/app data/ingestion data/ml
+        run: |
+          cd api && uv run mypy app
+          cd ../data && uv run mypy ingestion ml
 
       - uses: actions/setup-node@v4
         with:
@@ -44,16 +47,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: astral-sh/setup-uv@v3
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          enable-cache: true
+
+      - uses: astral-sh/setup-uv@v3
 
       - name: Install deps
         run: uv sync --all-packages
 
-      - name: Pytest
-        run: uv run pytest api/tests/ data/tests/ -v
+      - name: Pytest API
+        run: uv run pytest api/tests/ -v
+
+      - name: Pytest data
+        run: uv run pytest data/tests/ -v
 
   test-web:
     name: Test (Web)
